@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<!--
+  QuizForge — Dynamic Quiz App
+  Powered by Open Trivia DB (opentdb.com)
+  No build steps. Open index.html in browser.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuizForge — Test Your Knowledge</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,400&display=swap" rel="stylesheet" />
+</head>
+<body data-theme="dark">
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon" aria-hidden="true">◈</span>
+        <span class="logo-text">QuizForge</span>
+      </div>
+      <div class="header-actions">
+        <button id="themeToggle" class="icon-btn" aria-label="Toggle theme" title="Toggle light/dark mode">
+          <span class="theme-icon"></span>
+        </button>
+        <button id="resetBtn" class="icon-btn danger" aria-label="Reset progress" title="Reset all progress">⟳</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="app-main" role="main">
+
+    <!-- SETUP SCREEN (active by default) -->
+    <section id="setupScreen" class="screen active" aria-label="Quiz Setup">
+      <div class="setup-hero">
+        <h1 class="hero-title">
+          <span class="title-line">Test Your</span>
+          <span class="title-line accent">Knowledge</span>
+        </h1>
+        <p class="hero-sub">Choose your challenge and begin your quest</p>
+      </div>
+
+      <form id="setupForm" class="setup-form" novalidate>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="categorySelect" class="form-label">
+              <span class="label-icon">⊞</span> Category
+            </label>
+            <div class="select-wrapper">
+              <select id="categorySelect" class="form-select">
+                <option value="">Loading categories…</option>
+              </select>
+              <span class="select-arrow" aria-hidden="true">▾</span>
+            </div>
+            <span class="form-hint">Leave as "Any" for a surprise</span>
+          </div>
+
+          <div class="form-group">
+            <label for="difficultySelect" class="form-label">
+              <span class="label-icon">◎</span> Difficulty
+            </label>
+            <div class="select-wrapper">
+              <select id="difficultySelect" class="form-select">
+                <option value="">Any Difficulty</option>
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+              </select>
+              <span class="select-arrow" aria-hidden="true">▾</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="diff-badges" role="group" aria-label="Difficulty quick select">
+          <button type="button" class="diff-badge active" data-diff="">Any</button>
+          <button type="button" class="diff-badge easy"   data-diff="easy">Easy</button>
+          <button type="button" class="diff-badge medium" data-diff="medium">Medium</button>
+          <button type="button" class="diff-badge hard"   data-diff="hard">Hard</button>
+        </div>
+
+        <button type="submit" id="startBtn" class="btn btn-primary btn-xl" disabled>
+          <span class="btn-text">Start Quiz</span>
+          <span class="btn-arrow" aria-hidden="true">→</span>
+        </button>
+      </form>
+
+      <div id="setupStatus" class="status-message" role="status" aria-live="polite">Loading categories…</div>
+    </section>
+
+    <!-- QUIZ SCREEN -->
+    <section id="quizScreen" class="screen" aria-label="Quiz Questions">
+      <div class="score-panel" role="region" aria-label="Live Score">
+        <div class="score-inner">
+          <div class="score-item total">
+            <span class="score-num" id="scoreTotal">0</span>
+            <span class="score-lbl">Answered</span>
+          </div>
+          <div class="score-divider" aria-hidden="true"></div>
+          <div class="score-item correct">
+            <span class="score-num" id="scoreCorrect">0</span>
+            <span class="score-lbl">Correct</span>
+          </div>
+          <div class="score-divider" aria-hidden="true"></div>
+          <div class="score-item wrong">
+            <span class="score-num" id="scoreWrong">0</span>
+            <span class="score-lbl">Wrong</span>
+          </div>
+          <div class="score-divider" aria-hidden="true"></div>
+          <div class="score-item progress">
+            <span class="score-num" id="scoreProgress">0<small>/5</small></span>
+            <span class="score-lbl">This Page</span>
+          </div>
+        </div>
+        <div class="score-bar-wrap" aria-hidden="true">
+          <div class="score-bar-track">
+            <div class="score-bar-fill" id="scoreBarFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="batch-info" id="batchInfo" aria-live="polite"></div>
+      <div id="questionsContainer" class="questions-container" aria-live="polite"></div>
+
+      <div class="quiz-nav">
+        <button id="nextBtn" class="btn btn-primary" disabled>
+          <span class="btn-text">Next Questions</span>
+          <span class="btn-arrow" aria-hidden="true">→</span>
+        </button>
+        <p id="nextHint" class="nav-hint">Answer all 5 questions to continue</p>
+      </div>
+    </section>
+
+    <!-- RESULTS SCREEN -->
+    <section id="resultsScreen" class="screen" aria-label="Quiz Results">
+      <div class="results-card">
+        <div class="results-trophy" id="resultsTrophy">🏆</div>
+        <h2 class="results-title">Quiz Complete!</h2>
+        <div class="results-stats">
+          <div class="result-stat">
+            <span class="result-num" id="finalTotal">0</span>
+            <span class="result-lbl">Questions</span>
+          </div>
+          <div class="result-stat highlight">
+            <span class="result-num" id="finalCorrect">0</span>
+            <span class="result-lbl">Correct</span>
+          </div>
+          <div class="result-stat">
+            <span class="result-num" id="finalPercent">0%</span>
+            <span class="result-lbl">Score</span>
+          </div>
+        </div>
+        <p class="results-msg" id="resultsMsg"></p>
+        <div class="results-actions">
+          <button class="btn btn-primary" id="playAgainBtn">Play Again</button>
+          <button class="btn btn-ghost"   id="changeCategoryBtn">Change Category</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- OVERLAY — hidden via CSS class, NOT the hidden attribute -->
+    <div id="overlay" class="overlay overlay-hidden" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="overlay-box">
+        <div class="overlay-icon" id="overlayIcon"></div>
+        <p class="overlay-msg" id="overlayMsg"></p>
+        <div class="overlay-actions" id="overlayActions"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="app-footer">
+    <p>Powered by <a href="https://opentdb.com" target="_blank" rel="noopener noreferrer">Open Trivia DB</a> — Questions CC BY-SA 4.0</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
